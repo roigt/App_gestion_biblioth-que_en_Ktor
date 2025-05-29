@@ -16,6 +16,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class ApplicationTest {
+
+    //dans le cas ou une base de données postgreSql est utilisé
     private val testConfig = MapApplicationConfig(
         "ktor.environment" to "test",
         "postgres.url" to "jdbc:postgresql://localhost:5432/biblio_db",

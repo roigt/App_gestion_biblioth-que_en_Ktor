@@ -7,6 +7,19 @@ plugins {
     kotlin("jvm") version "2.1.10"
     id("io.ktor.plugin") version "3.1.2"
     id("org.jetbrains.kotlin.plugin.serialization") version "2.1.10"
+
+}
+
+
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = "com.lib.ApplicationKt"
+    }
+
+    from({
+        configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) }
+    })
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 group = "com.lib"
@@ -44,6 +57,6 @@ dependencies {
     implementation("io.ktor:ktor-server-html-builder")
     implementation("io.ktor:ktor-server-freemarker")
     implementation("org.mindrot:jbcrypt:0.4")
-
+    implementation("com.h2database:h2:2.3.232")
 
 }

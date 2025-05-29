@@ -12,7 +12,7 @@ fun main(args: Array<String>) {
 
 fun Application.module() {
 
-    val dbConnection: Connection = connectToPostgres(embedded = true); //true on utilise une db h2 embarquée ou false si on veut utiliser postgres
+    val dbConnection: Connection = connectToPostgres(embedded = false); //true on utilise une db h2 embarquée ou false si on veut utiliser postgres
     val bookRepository:BookRepository= FakeBookRepository(dbConnection);
     val userRepository = FakeUserRepository();
 
