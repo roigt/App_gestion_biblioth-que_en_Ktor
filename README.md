@@ -1,5 +1,9 @@
 # ktor_poc_lib
-
+Pour executer l'application:
+Prérequis: JDK 17 ou superieur
+IDE: IntellIJ IDEA
+commande de build: `./gradlew build`
+commande d'execution du jar: `java -jar build/libs/ktor_poc_lib-0.0.1.jar` 
 This project was created using the [Ktor Project Generator](https://start.ktor.io).
 
 Here are some useful links to get you started:
