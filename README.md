@@ -5,6 +5,11 @@ IDE: IntellIJ IDEA
 
 Il faut être connecter à internet pour une bonne affichage de la partie Web dû à l'utilisation de BOOTSTRAP.
 
+Pour la visualtion de la partie web: Le port 8080 doit être disponible et il existe des utilisateurs initiaux (
+  utilisateur: admin  avec mot de passe: admin123 -> ayant le rôle admin -> permet d'accéder à la page admin
+  utilisateur: user   avec mot de passe: user123 -> ayant le rôle  reader
+)
+
 Lancer en premier le conteneur postgres (Base de données) docker du fichier docker-compose: `docker-compose up -d `
 
 commande de build: `./gradlew build`
@@ -12,6 +17,8 @@ commande de build: `./gradlew build`
 commande d'execution du jar: `java -jar build/libs/ktor_poc_lib-0.0.1.jar` 
 
 Commande pour lancer  les tests: `./gradlew test` 
+
+
 
 This project was created using the [Ktor Project Generator](https://start.ktor.io).
 
