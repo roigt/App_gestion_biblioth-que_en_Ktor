@@ -1,5 +1,20 @@
 # ktor_poc_lib
-Prérequis: JDK 17 recommandé ou superieur
+Prérequis: 
+
+JVM :17 recommandé ou superieur
+Gradle: 8.0
+Kotlin: 1.8.10
+
+------------------------------------------------------------
+Gradle 8.0
+------------------------------------------------------------
+
+Kotlin:       1.8.10
+Groovy:       3.0.13
+Ant:          Apache Ant(TM) version 1.10.11 compiled on July 10 2021
+JVM:          17.0.8 (Eclipse Adoptium 17.0.8+7)
+OS:           Linux 6.6.87.1-microsoft-standard-WSL2 amd64
+
 
 IDE: IntellIJ IDEA
 
