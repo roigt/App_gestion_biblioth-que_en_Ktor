@@ -4,11 +4,6 @@ Prérequis:
 JVM :17 recommandé ou superieur
 Gradle: 8.0
 Kotlin: 1.8.10
-
-------------------------------------------------------------
-Gradle 8.0
-------------------------------------------------------------
-
 Kotlin:       1.8.10
 Groovy:       3.0.13
 Ant:          Apache Ant(TM) version 1.10.11 compiled on July 10 2021
