@@ -1,14 +1,12 @@
 package com.lib
 
-import com.auth0.jwt.JWT
-import com.auth0.jwt.algorithms.Algorithm
+
 import com.lib.model.repository.FakeUserRepository
 import com.lib.session.PasswordHandler
 import com.lib.session.UserSession
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
-import io.ktor.server.auth.jwt.*
 import io.ktor.server.response.*
 import io.ktor.server.sessions.*
 
@@ -36,7 +34,6 @@ fun Application.configureSecurity(userRepository: FakeUserRepository) {
             }
             challenge {
                 call.respond(HttpStatusCode.Unauthorized, mapOf("error" to "Invalid username or password"))
-               // call.respondRedirect("/login?error=true")
             }
         }
 
@@ -44,7 +41,6 @@ fun Application.configureSecurity(userRepository: FakeUserRepository) {
             validate { session -> if (session.name.isNotBlank()) session else null }
             challenge {
                 call.respond(HttpStatusCode.Unauthorized, mapOf("error" to "vous n avez pas de session valide"))
-               // call.respondRedirect("/login?error=1")
             }
         }
     }

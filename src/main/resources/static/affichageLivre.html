@@ -218,11 +218,13 @@
          * remplir le formulaire avec les infos déjà présent pour la modification
          * @param title
          */
+        let bookTitle="";//variable pour stocker l'ancien title
         function prefillFormForUpdate(title) {
             document.getElementById("submitUpdateButton").style.display = "inline-block";
             document.getElementById("addButton").style.display = "none";
             fetchBookByTitle(title).then(book => {
                 if (book) {
+                    bookTitle = book.title;
                     document.addBookForm.newTitle.value = book.title;
                     document.addBookForm.newAuthor.value = book.author;
                     document.addBookForm.newYear.value = book.publicationYear;
@@ -235,8 +237,8 @@
                     document.addBookForm.newDescription.value = book.description;
                     document.addBookForm.newCreatedAt.value = book.createdAt.slice(0, 16);
 
-                    // Remplace le bouton "Add Book" par "Update Book"
-                    const form = document.forms.addBookForm;
+
+                    const form = document.addBookForm;
                     const submitButton = form.querySelector("button[type='submit']");
                     submitButton.textContent = "Update Book";
                     submitButton.classList.remove("btn-success");
@@ -271,7 +273,7 @@
 
         function submitUpdate() {
             const book = buildBookFromForm();
-            sendPUT(`/books/${book.title}`, book).then(() => {
+            sendPUT(`/books/${bookTitle}`, book).then(() => {
                 document.getElementById("submitUpdateButton").style.display = "none";
                 document.getElementById("addButton").style.display = "inline-block";
                 displayAllBooks();

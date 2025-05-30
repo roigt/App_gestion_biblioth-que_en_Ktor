@@ -161,8 +161,9 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
 
                 if(session.role === Role.ADMIN) {//si  utilisateur n a pas le role Admin il ne peut pas afficher les livres avec les modificateurs
                     call.respondFile(File("src/main/resources/static/affichageLivre.html"))
+
                 }else if(session.role == Role.READER){
-                    call.respondFile(File("src/main/resources/static/readerAffichageLivre.html"))
+                   call.respondFile(File("src/main/resources/static/readerAffichageLivre.html"))
                 }
 
 
@@ -229,10 +230,17 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
                  * add new book
                  */
                 post{
+                    val session = call.principal<UserSession>()!!
+
                     try {
-                        val book = call.receive<Book>()
-                        bookRepository.addBook(book)
-                        call.respond(HttpStatusCode.NoContent)
+                        if(session.role === Role.ADMIN) {
+                            val book = call.receive<Book>()
+                            bookRepository.addBook(book)
+                            call.respond(HttpStatusCode.Created)
+                        }else{
+                            call.respond(HttpStatusCode.Unauthorized, "Vous n'avez pas le droit d'accéder à cette fonctionnalité")
+                        }
+
                     } catch (ex: IllegalStateException) {
                         call.respond(HttpStatusCode.BadRequest)
                     } catch (ex: JsonConvertException) {
@@ -246,6 +254,7 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
                  */
                 put("/{old}") {
                     val oldTitle = call.parameters["old"]
+                    val session = call.principal<UserSession>()!!
                     if (oldTitle.isNullOrBlank()) {
                         call.respond(HttpStatusCode.BadRequest, "Old title is missing or blank.")
                         return@put
@@ -258,12 +267,18 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
                         return@put
                     }
 
-                    val success = bookRepository.updateBook(oldTitle, newBook)
-                    if (success) {
-                        call.respond(HttpStatusCode.NoContent)
-                    } else {
-                        call.respond(HttpStatusCode.NotFound, "Book with title '$oldTitle' not found.")
+                    if(session.role === Role.ADMIN) {
+                        val success = bookRepository.updateBook(oldTitle, newBook)
+                        if (success) {
+                            call.respond(HttpStatusCode.NoContent)
+                        } else {
+                            call.respond(HttpStatusCode.NotFound, "Book with title '$oldTitle' not found.")
+                        }
+                    }else{
+                        call.respond(HttpStatusCode.Unauthorized)
                     }
+
+
                 }
 
 
@@ -278,15 +293,20 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
              */
             delete("/books/{title}"){
                 val title = call.parameters["title"]
+                val session = call.principal<UserSession>()!!
                 if (title.isNullOrBlank()) {
                     call.respond(HttpStatusCode.BadRequest, "Title parameter is missing or blank.")
                 }else{
-
-                    if (bookRepository.removeBook(title)) {
-                        call.respond(HttpStatusCode.NoContent)
-                    } else {
-                        call.respond(HttpStatusCode.NotFound)
+                    if(session.role === Role.ADMIN) {
+                        if (bookRepository.removeBook(title)) {
+                            call.respond(HttpStatusCode.NoContent)
+                        } else {
+                            call.respond(HttpStatusCode.NotFound)
+                        }
+                    }else{
+                        call.respond(HttpStatusCode.Unauthorized)
                     }
+
                 }
 
             }
