@@ -1,13 +1,15 @@
 # ktor_poc_lib
-Prérequis: JDK 17 ou superieur
+Prérequis: JDK 17 recommandé ou superieur
 
 IDE: IntellIJ IDEA
+
+Lancer en premier le conteneur postgres (Base de données) docker du fichier docker-compose: `docker-compose up -d `
 
 commande de build: `./gradlew build`
 
 commande d'execution du jar: `java -jar build/libs/ktor_poc_lib-0.0.1.jar` 
 
-Commande pour lancer que les tests: `./gradlew test` 
+Commande pour lancer  les tests: `./gradlew test` 
 
 This project was created using the [Ktor Project Generator](https://start.ktor.io).
 
