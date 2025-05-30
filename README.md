@@ -3,6 +3,8 @@ Prérequis: JDK 17 recommandé ou superieur
 
 IDE: IntellIJ IDEA
 
+Il faut être connecter à internet pour une bonne affichage de la partie Web dû à l'utilisation de BOOTSTRAP.
+
 Lancer en premier le conteneur postgres (Base de données) docker du fichier docker-compose: `docker-compose up -d `
 
 commande de build: `./gradlew build`
