@@ -5,8 +5,11 @@ IDE: IntellIJ IDEA
 
 Il faut être connecter à internet pour une bonne affichage de la partie Web dû à l'utilisation de BOOTSTRAP.
 
-Pour la visualtion de la partie web: Le port 8080 doit être disponible et il existe des utilisateurs initiaux (
+Pour la visualtion de la partie web: Le port 8080 doit être disponible et il existe des utilisateurs initiaux
+ (
   utilisateur: admin  avec mot de passe: admin123 -> ayant le rôle admin -> permet d'accéder à la page admin
+
+  
   utilisateur: user   avec mot de passe: user123 -> ayant le rôle  reader
 )
 
