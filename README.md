@@ -1,4 +1,45 @@
 # ktor_poc_lib
+Prérequis: 
+
+JVM :17 recommandé ou superieur
+
+Gradle: 8.0
+
+Kotlin: 1.8.10
+
+Kotlin:       1.8.10
+
+Groovy:       3.0.13
+
+Ant:          Apache Ant(TM) version 1.10.11 compiled on July 10 2021
+
+JVM:          17.0.8 (Eclipse Adoptium 17.0.8+7)
+
+OS:           Linux 6.6.87.1-microsoft-standard-WSL2 amd64
+
+
+IDE: IntellIJ IDEA
+
+Il faut être connecter à internet pour une bonne affichage de la partie Web dû à l'utilisation de BOOTSTRAP.
+
+Pour la visualtion de la partie web: Le port 8080 doit être disponible et il existe des utilisateurs initiaux:
+
+(
+  utilisateur: admin  avec mot de passe: admin123 -> ayant le rôle admin -> permet d'accéder à la page admin
+
+  
+  utilisateur: user   avec mot de passe: user123 -> ayant le rôle  reader
+)
+
+Lancer en premier le conteneur postgres (Base de données) docker du fichier docker-compose: `docker-compose up -d `
+
+commande de build: `./gradlew build`
+
+commande d'execution du jar: `java -jar build/libs/ktor_poc_lib-0.0.1.jar` 
+
+Commande pour lancer  les tests: `./gradlew test` 
+
+
 
 This project was created using the [Ktor Project Generator](https://start.ktor.io).
 
