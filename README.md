@@ -31,7 +31,9 @@ Pour la visualtion de la partie web: Le port 8080 doit être disponible et il ex
   utilisateur: user   avec mot de passe: user123 -> ayant le rôle  reader
 )
 
-Lancer en premier le conteneur postgres (Base de données) docker du fichier docker-compose: `docker-compose up -d `
+Lancer en premier le conteneur postgres (Base de données sur le port 5432) docker du fichier docker-compose: `docker-compose up -d `à la racine du projet 
+
+
 
 commande de build: `./gradlew build`
 
