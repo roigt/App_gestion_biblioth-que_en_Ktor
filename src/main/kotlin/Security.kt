@@ -9,13 +9,17 @@ import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.response.*
 import io.ktor.server.sessions.*
+import io.ktor.server.plugins.cors.routing.*
+
 
 fun Application.configureSecurity(userRepository: FakeUserRepository) {
+
     //gestion de session users
     install(Sessions) {
         cookie<UserSession>("user_session") {
             cookie.path = "/"
-            cookie.maxAgeInSeconds = 600
+            cookie.maxAgeInSeconds = 900
+            cookie.httpOnly = true
 //            cookie.secure = true
 //            cookie.extensions["SameSite"] = "None"
         }

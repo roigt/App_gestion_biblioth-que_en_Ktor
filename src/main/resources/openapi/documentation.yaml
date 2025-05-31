@@ -1,9 +1,362 @@
-openapi: 3.1.0
+openapi: 3.0.0
 info:
-  title: Title
-  description: Title
+  title: API de la Bibliothèque
   version: 1.0.0
+  description: |-
+    Documentation de l'API de la bibliothèque pour la gestion des utilisateurs et des livres.
+    Comprend des routes publiques et des routes protégées par authentification.
+
 servers:
-  - url: 'http://localhost:8080'
+  - url: http://0.0.0.0:8080
+    description: Serveur de développement
+
+components:
+  schemas:
+    Book:
+      type: object
+      properties:
+        title:
+          type: string
+          example: "Le Seigneur des Anneaux"
+        author:
+          type: string
+          example: "J.R.R. Tolkien"
+        year:
+          type: integer
+          example: 1954
+      required:
+        - title
+        - author
+        - year
+    UserCredentials:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+    UserNameResponse:
+      type: object
+      properties:
+        name:
+          type: string
+
+  securitySchemes:
+    formAuth:
+      type: http
+      scheme: basic
+      description: |-
+        Authentification basée sur un formulaire (`username` et `password`).
+        Utilisée pour l'endpoint POST /login.
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: user_session
+      description: Authentification basée sur une session utilisateur valide.
+
 paths:
-  
+  # Routes Publiques
+  /show-tests:
+    get:
+      operationId: redirectToTestsReportGet
+      summary: Rediriger vers le rapport de tests
+      description: Redirige vers la page principale du rapport de tests (`/tests-report/index.html`).
+      tags:
+        - Public
+        - Tests
+      responses:
+        '302':
+          description: Redirection vers `/tests-report/index.html`.
+
+  /:
+    get:
+      operationId: redirectToRegisterGet
+      summary: Redirection vers la page d'inscription
+      description: Route racine qui redirige vers la page d'inscription (`/register`).
+      tags:
+        - Public
+        - Navigation
+      responses:
+        '302':
+          description: Redirection vers `/register`.
+
+  /register:
+    get:
+      operationId: displayRegisterPageGet
+      summary: Afficher la page d'inscription
+      description: Affiche le formulaire d'inscription pour les nouveaux utilisateurs.
+      tags:
+        - Public
+        - Utilisateurs
+      responses:
+        '200':
+          description: Contenu HTML de `register.html`.
+          content:
+            text/html: { }
+    post:
+      operationId: createUserPost
+      summary: Créer un compte utilisateur
+      description: Traite la soumission du formulaire d'inscription et crée un nouvel utilisateur avec le rôle `READER`.
+      tags:
+        - Public
+        - Utilisateurs
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserCredentials'
+      responses:
+        '201':
+          description: Utilisateur créé avec succès.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '400':
+          description: Identifiants manquants.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: L'utilisateur existe déjà.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /login:
+    get:
+      operationId: displayLoginFormGet
+      summary: Afficher le formulaire de connexion
+      description: Affiche le formulaire de connexion.
+      tags:
+        - Public
+        - Utilisateurs
+      responses:
+        '200':
+          description: Contenu HTML de `login.html`.
+          content:
+            text/html: { }
+    post:
+      operationId: userLoginPost
+      summary: Connexion de l'utilisateur
+      description: |-
+        Traite la soumission du formulaire de connexion et établit une session utilisateur.
+        Utilise l'authentification `auth-form`.
+      tags:
+        - Utilisateurs
+        - Authentification
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserCredentials'
+      responses:
+        '200':
+          description: Connexion réussie. Le serveur établit une session (cookie).
+          content:
+            application/json:
+              schema:
+                type: string
+                example: "Login success"
+        '401':
+          description: Identifiants incorrects.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid credentials"
+
+  # Routes Protégées (nécessitent une session valide)
+  /user-name:
+    get:
+      operationId: getUserNameGet
+      summary: Obtenir le nom de l'utilisateur connecté
+      tags:
+        - Utilisateurs
+      security:
+        - sessionAuth: [ ]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    example: antony
+        '401':
+          description: Non autorisé
+
+  /displayBook:
+    get:
+      operationId: displayBooksPageGet
+      summary: Afficher la page des livres
+      description: |-
+        Affiche la page de listing des livres. Le contenu varie en fonction du rôle de l'utilisateur.
+        Incrémente un compteur dans la session.
+      tags:
+        - Livres
+        - Protégé
+        - UI
+      security:
+        - sessionAuth: [ ]
+      responses:
+        '200':
+          description: |-
+            Contenu HTML de la page des livres.
+            `affichageLivre.html` pour les ADMINs.
+            `readerAffichageLivre.html` pour les READERs.
+          content:
+            text/html: { }
+        '401':
+          description: Non autorisé.
+
+  /logout:
+    get:
+      operationId: userLogoutGet
+      summary: Déconnexion de l'utilisateur
+      description: Termine la session de l'utilisateur et le redirige vers la page de connexion.
+      tags:
+        - Utilisateurs
+        - Protégé
+      security:
+        - sessionAuth: [ ]
+      responses:
+        '302':
+          description: Redirection vers `/login`.
+        '401':
+          description: Non autorisé.
+
+  /books:
+    get:
+      operationId: getAllBooksGet
+      summary: Obtenir tous les livres
+      description: Récupère la liste de tous les livres disponibles.
+      tags:
+        - Livres
+        - Protégé
+      security:
+        - sessionAuth: [ ]
+      responses:
+        '200':
+          description: Liste de tous les livres.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+        '401':
+          description: Non autorisé.
+    post:
+      operationId: addNewBookPost
+      summary: Ajouter un nouveau livre (ADMIN requis)
+      description: |-
+        Ajoute un nouveau livre à la collection.
+        Nécessite le rôle `ADMIN`.
+      tags:
+        - Livres
+        - Protégé
+        - Admin
+      security:
+        - sessionAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Book'
+      responses:
+        '201':
+          description: Livre ajouté avec succès.
+        '400':
+          description: Requête invalide
+        '401':
+          description: Non autorisé (pas le rôle ADMIN ou session invalide).
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Vous n'avez pas le droit d'accéder à cette fonctionnalité"
+
+  /books/{title}:
+    get:
+      operationId: getBookByTitleGet
+      summary: Obtenir un livre par son titre exact
+      description: Récupère un livre spécifique en fonction de son titre.
+      tags:
+        - Livres
+        - Protégé
+      security:
+        - sessionAuth: [ ]
+      parameters:
+        - name: title
+          in: path
+          required: true
+          description: Le titre exact du livre à rechercher.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Livre trouvé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          description: Paramètre `title` manquant (non applicable ici car dans le chemin).
+        '404':
+          description: Livre non trouvé.
+        '401':
+          description: Non autorisé.
+    delete:
+      operationId: deleteBookByTitleDelete
+      summary: Supprimer un livre par son titre (ADMIN requis)
+      description: |-
+        Supprime un livre de la collection en fonction de son titre.
+        Nécessite le rôle `ADMIN`.
+      tags:
+        - Livres
+        - Protégé
+        - Admin
+      security:
+        - sessionAuth: [ ]
+      parameters:
+        - name: title
+          in: path
+          required: true
+          description: Le titre du livre à supprimer.
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Livre supprimé avec succès.
+        '400':
+          description: Paramètre `title` manquant ou vide.
+        '401':
+          description: Non autorisé (pas le rôle ADMIN ou session invalide).
+        '404':
+            description: Livre non trouvé.
+

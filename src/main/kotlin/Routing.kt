@@ -14,13 +14,14 @@ import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.freemarker.*
 import io.ktor.server.http.content.*
+import io.ktor.server.plugins.openapi.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.sessions.*
 import java.io.File
-
+import javax.security.sasl.AuthenticationException
 
 
 fun Application.configureRouting(userRepository: FakeUserRepository, bookRepository: BookRepository) {
@@ -28,6 +29,8 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
         exception<Throwable> { call, cause ->
             call.respondText(text = "500: $cause", status = HttpStatusCode.InternalServerError)
         }
+
+
     }
 
     install(FreeMarker) {
@@ -45,7 +48,7 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
          * unprotected routes
          *
          */
-
+        openAPI(path="openapi", swaggerFile = "openapi/documentation.yaml")
         /**
          * Display test result page
          */
@@ -121,7 +124,7 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
                 val userRole = user.role;
                 call.sessions.set(UserSession(name = principal.name,role=userRole))
                 call.respond(HttpStatusCode.OK, "Login success")
-                //call.respondRedirect("/displayBook")
+
             }
         }
 
@@ -135,18 +138,24 @@ fun Application.configureRouting(userRepository: FakeUserRepository, bookReposit
              * Get username
              */
             get("/user-name") {
-                // Récupérer le username de la session utilisateur
-                val session = call.principal<UserSession>()
-
-                if (session != null) {
-
-                    val userSession = call.principal<UserSession>()
-                    if (userSession != null) {
-                        call.respond(mapOf("name" to userSession.name))
-                    } else {
-                        call.respond(HttpStatusCode.Unauthorized, "Session not found")
-                    }
+                val userSession = call.principal<UserSession>()
+                if (userSession != null) {
+                    call.respond(mapOf("name" to userSession.name))
+                } else {
+                    call.respond(HttpStatusCode.Unauthorized, "Session not found")
                 }
+//                // Récupérer le username de la session utilisateur
+//                val session = call.principal<UserSession>()
+//
+//                if (session != null) {
+//
+//                    val userSession = call.principal<UserSession>()
+//                    if (userSession != null) {
+//                        call.respond(mapOf("name" to userSession.name))
+//                    } else {
+//                        call.respond(HttpStatusCode.Unauthorized, "Session not found")
+//                    }
+//                }
             }
 
 

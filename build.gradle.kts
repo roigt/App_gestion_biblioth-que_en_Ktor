@@ -57,5 +57,5 @@ dependencies {
     implementation("io.ktor:ktor-server-freemarker")
     implementation("org.mindrot:jbcrypt:0.4")
     implementation("com.h2database:h2:2.3.232")
-
+    implementation("io.ktor:ktor-server-cors:3.1.3")
 }

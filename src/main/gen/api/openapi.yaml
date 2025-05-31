@@ -1,0 +1,469 @@
+openapi: 3.0.0
+info:
+  description: |-
+    Documentation de l'API de la bibliothèque pour la gestion des utilisateurs et des livres.
+    Comprend des routes publiques et des routes protégées par authentification.
+  title: API de la Bibliothèque
+  version: 1.0.0
+servers:
+- description: Serveur de développement
+  url: http://0.0.0.0:8080
+paths:
+  /show-tests:
+    get:
+      description: Redirige vers la page principale du rapport de tests (`/tests-report/index.html`).
+      responses:
+        "302":
+          description: Redirection vers `/tests-report/index.html`.
+      summary: Rediriger vers le rapport de tests
+      tags:
+      - Public
+      - Tests
+      x-accepts:
+      - application/json
+  /:
+    get:
+      description: Route racine qui redirige vers la page d'inscription (`/register`).
+      responses:
+        "302":
+          description: Redirection vers `/register`.
+      summary: Redirection vers la page d'inscription
+      tags:
+      - Public
+      - Navigation
+      x-accepts:
+      - application/json
+  /register:
+    get:
+      description: Affiche le formulaire d'inscription pour les nouveaux utilisateurs.
+      responses:
+        "200":
+          content:
+            text/html: {}
+          description: Contenu HTML de `register.html`.
+      summary: Afficher la page d'inscription
+      tags:
+      - Public
+      - Utilisateurs
+      x-accepts:
+      - text/html
+    post:
+      description: Traite la soumission du formulaire d'inscription et crée un nouvel
+        utilisateur avec le rôle `READER`.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserCredentials'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+          description: Utilisateur créé avec succès.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Identifiants manquants.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: L'utilisateur existe déjà.
+      summary: Créer un compte utilisateur
+      tags:
+      - Public
+      - Utilisateurs
+      x-content-type: application/x-www-form-urlencoded
+      x-accepts:
+      - application/json
+  /login:
+    get:
+      description: Affiche le formulaire de connexion.
+      responses:
+        "200":
+          content:
+            text/html: {}
+          description: Contenu HTML de `login.html`.
+      summary: Afficher le formulaire de connexion
+      tags:
+      - Public
+      - Utilisateurs
+      x-accepts:
+      - text/html
+    post:
+      description: |-
+        Traite la soumission du formulaire de connexion et établit une session utilisateur.
+        Utilise l'authentification `auth-form`.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserCredentials'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                example: Login success
+                type: string
+          description: Connexion réussie. Le serveur établit une session (cookie).
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/_login_post_401_response'
+          description: Identifiants incorrects.
+      summary: Connexion de l'utilisateur
+      tags:
+      - Utilisateurs
+      - Authentification
+      x-content-type: application/x-www-form-urlencoded
+      x-accepts:
+      - application/json
+  /user-name:
+    get:
+      description: Récupère le nom de l'utilisateur actuellement authentifié à partir
+        de sa session.
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserNameResponse'
+          description: Nom de l'utilisateur.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/_user_name_get_401_response'
+          description: Non autorisé (session invalide ou non trouvée).
+      security:
+      - sessionAuth: []
+      summary: Obtenir le nom de l'utilisateur connecté
+      tags:
+      - Utilisateurs
+      - Protégé
+      x-accepts:
+      - application/json
+  /displayBook:
+    get:
+      description: |-
+        Affiche la page de listing des livres. Le contenu varie en fonction du rôle de l'utilisateur.
+        Incrémente un compteur dans la session.
+      responses:
+        "200":
+          content:
+            text/html: {}
+          description: |-
+            Contenu HTML de la page des livres.
+            `affichageLivre.html` pour les ADMINs.
+            `readerAffichageLivre.html` pour les READERs.
+        "401":
+          description: Non autorisé.
+      security:
+      - sessionAuth: []
+      summary: Afficher la page des livres
+      tags:
+      - Livres
+      - Protégé
+      - UI
+      x-accepts:
+      - text/html
+  /logout:
+    get:
+      description: Termine la session de l'utilisateur et le redirige vers la page
+        de connexion.
+      responses:
+        "302":
+          description: Redirection vers `/login`.
+        "401":
+          description: Non autorisé.
+      security:
+      - sessionAuth: []
+      summary: Déconnexion de l'utilisateur
+      tags:
+      - Utilisateurs
+      - Protégé
+      x-accepts:
+      - application/json
+  /books:
+    get:
+      description: Récupère la liste de tous les livres disponibles.
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Book'
+                type: array
+          description: Liste de tous les livres.
+        "401":
+          description: Non autorisé.
+      security:
+      - sessionAuth: []
+      summary: Obtenir tous les livres
+      tags:
+      - Livres
+      - Protégé
+      x-accepts:
+      - application/json
+    post:
+      description: |-
+        Ajoute un nouveau livre à la collection.
+        Nécessite le rôle `ADMIN`.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Book'
+        required: true
+      responses:
+        "201":
+          description: Livre ajouté avec succès.
+        "400":
+          description: Requête invalide
+        "401":
+          content:
+            text/plain:
+              schema:
+                example: Vous n'avez pas le droit d'accéder à cette fonctionnalité
+                type: string
+          description: Non autorisé (pas le rôle ADMIN ou session invalide).
+      security:
+      - sessionAuth: []
+      summary: Ajouter un nouveau livre (ADMIN requis)
+      tags:
+      - Livres
+      - Protégé
+      - Admin
+      x-content-type: application/json
+      x-accepts:
+      - text/plain
+  /books/{title}:
+    delete:
+      description: |-
+        Supprime un livre de la collection en fonction de son titre.
+        Nécessite le rôle `ADMIN`.
+      parameters:
+      - description: Le titre du livre à supprimer.
+        explode: false
+        in: path
+        name: title
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Livre supprimé avec succès.
+        "400":
+          description: Paramètre `title` manquant ou vide.
+        "401":
+          description: Non autorisé (pas le rôle ADMIN ou session invalide).
+        "404":
+          description: Livre non trouvé.
+      security:
+      - sessionAuth: []
+      summary: Supprimer un livre par son titre (ADMIN requis)
+      tags:
+      - Livres
+      - Protégé
+      - Admin
+      x-accepts:
+      - application/json
+    get:
+      description: Récupère un livre spécifique en fonction de son titre.
+      parameters:
+      - description: Le titre exact du livre à rechercher.
+        explode: false
+        in: path
+        name: title
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+          description: Livre trouvé.
+        "400":
+          description: Paramètre `title` manquant (non applicable ici car dans le
+            chemin).
+        "404":
+          description: Livre non trouvé.
+        "401":
+          description: Non autorisé.
+      security:
+      - sessionAuth: []
+      summary: Obtenir un livre par son titre exact
+      tags:
+      - Livres
+      - Protégé
+      x-accepts:
+      - application/json
+  /books/title/contains/{titlePart}:
+    get:
+      description: Récupère une liste de livres dont le titre contient la chaîne spécifiée
+        (insensible à la casse).
+      parameters:
+      - description: La chaîne de caractères à rechercher dans les titres.
+        explode: false
+        in: path
+        name: titlePart
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Book'
+                type: array
+          description: Liste des livres correspondants.
+        "400":
+          description: Paramètre `titlePart` manquant ou vide.
+        "401":
+          description: Non autorisé.
+      security:
+      - sessionAuth: []
+      summary: Rechercher des livres par partie de titre
+      tags:
+      - Livres
+      - Protégé
+      x-accepts:
+      - application/json
+  /books/{oldTitle}:
+    put:
+      description: |-
+        Modifie les informations d'un livre existant, identifié par son `oldTitle`.
+        Nécessite le rôle `ADMIN`.
+      parameters:
+      - description: L'ancien titre du livre à mettre à jour.
+        explode: false
+        in: path
+        name: oldTitle
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Book'
+        required: true
+      responses:
+        "204":
+          description: Livre mis à jour avec succès.
+        "400":
+          description: Paramètre `oldTitle` manquant/vide ou format du livre invalide.
+        "401":
+          description: Non autorisé (pas le rôle ADMIN ou session invalide).
+        "404":
+          description: Livre avec `oldTitle` non trouvé.
+      security:
+      - sessionAuth: []
+      summary: Mettre à jour un livre (ADMIN requis)
+      tags:
+      - Livres
+      - Protégé
+      - Admin
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+components:
+  schemas:
+    Book:
+      example:
+        year: 1954
+        author: J.R.R. Tolkien
+        title: Le Seigneur des Anneaux
+      properties:
+        title:
+          example: Le Seigneur des Anneaux
+          type: string
+        author:
+          example: J.R.R. Tolkien
+          type: string
+        year:
+          example: 1954
+          type: integer
+      required:
+      - author
+      - title
+      - year
+      type: object
+    UserCredentials:
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+      - password
+      - username
+      type: object
+    ErrorResponse:
+      example:
+        error: error
+      properties:
+        error:
+          type: string
+      type: object
+    SuccessResponse:
+      example:
+        success: true
+      properties:
+        success:
+          type: boolean
+      type: object
+    UserNameResponse:
+      example:
+        name: name
+      properties:
+        name:
+          type: string
+      type: object
+    _login_post_401_response:
+      example:
+        error: Invalid credentials
+      properties:
+        error:
+          example: Invalid credentials
+          type: string
+      type: object
+    _user_name_get_401_response:
+      example:
+        error: Non autorisé (session invalide ou non trouvée)
+      properties:
+        error:
+          example: Non autorisé (session invalide ou non trouvée)
+          type: string
+      type: object
+  securitySchemes:
+    formAuth:
+      description: |-
+        Authentification basée sur un formulaire (`username` et `password`).
+        Utilisée pour l'endpoint POST /login.
+      scheme: basic
+      type: http
+    sessionAuth:
+      description: Authentification basée sur une session utilisateur valide.
+      in: cookie
+      name: user_session
+      type: apiKey
+
